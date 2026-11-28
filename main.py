@@ -1,4 +1,4 @@
-# prototype for generic vfd class
+# edit and update with Thonny, VSCode doesn't sync time
 from vfd import VFD
 from animations import Animations
 from machine import Pin,I2C
@@ -86,13 +86,14 @@ def random_animation(which):
         animate.random_segments(s)
     elif which == 5:
         animate.grids()
-
+# this was only for recording which animation was begin chosen
+# if left on memory will run out of space
 def save_value(h,m,val):
     with open('saved.txt', 'a') as f:
-        data = str(str(h)+":"+str(m)+" value:"+str(val))
+        data = str(str(h)+':'+str(m)+' value:'+str(val))
         f.write(data)
         f.write('\n')
-
+random.seed()
 while True:
     # print(state)
     current_datetime = rtc.datetime()
@@ -113,25 +114,22 @@ while True:
         string_time = str(h) + '0' + str(m)
     else:
         string_time = str(h) + str(m)
+    # time to display cast as multi-digit int
     display_time = int(string_time)
 
     if s == 59 and choosing:
-    # if s % 10 == 0 and choosing: 
+    #if s % 10 == 0 and choosing: 
         which_animation = random.randint(0,5)
-        save_value(h,m,which_animation)
-        # which_animation = 4
+        # only uncomment for debugging
+        # save_value(h,m,which_animation)
         choosing = False
     if s == 5:
         choosing = True
     if s < 5:
-    # if s % 10 == 0:
+    #if s % 10 == 0:
         random_animation(which_animation)
     else:
-        if state == 0:
-            display.colon()
-            display.multi_digit_number(display_time)
-            display.ticker()
-        elif state == 1:
+        if state == 1:
             display.scrolling_message(random.choice(messages))
             if not display.scrolling:
                 state = 0
@@ -140,3 +138,8 @@ while True:
             display.segment(5,15,5)
             if ticks_ms() > last_reset + 4000:
                 state = 0
+        else:
+            display.colon()
+            display.multi_digit_number(display_time)
+            display.ticker()
+            
